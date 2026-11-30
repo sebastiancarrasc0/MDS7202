@@ -11,10 +11,15 @@ import chromadb
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
+from langchain_text_splitters import (
+    MarkdownHeaderTextSplitter,
+    RecursiveCharacterTextSplitter,
+)
 
 from src.reposicion.config import Settings
 from src.reposicion.contratos import (
     COLECCION,
+    TAMANO_MAXIMO,
     FragmentoPolitica,
     ResumenIngesta,
 )
@@ -77,9 +82,36 @@ def fragmentar_politica(texto: str, archivo: str) -> list[Document]:
     antepone la ruta a su texto para que la regla no pierda su contexto. Una
     sección muy larga se parte por tamaño sin mezclarse con otra.
     """
-    raise NotImplementedError(
-        "Completen fragmentar_politica antes de ejecutar esta celda."
+    por_encabezados = MarkdownHeaderTextSplitter(
+        headers_to_split_on=[("#", "h1"), ("##", "h2"), ("###", "h3")]
     )
+    por_tamano = RecursiveCharacterTextSplitter(
+        chunk_size=TAMANO_MAXIMO, chunk_overlap=100
+    )
+    fragmentos: list[Document] = []
+    for seccion in por_encabezados.split_text(texto):
+        ruta = " > ".join(
+            seccion.metadata[nivel]
+            for nivel in ("h1", "h2", "h3")
+            if nivel in seccion.metadata
+        )
+        trozos = (
+            por_tamano.split_text(seccion.page_content)
+            if len(seccion.page_content) > TAMANO_MAXIMO
+            else [seccion.page_content]
+        )
+        for trozo in trozos:
+            fragmentos.append(
+                Document(
+                    page_content=f"{ruta}\n\n{trozo}" if ruta else trozo,
+                    metadata={
+                        "archivo": archivo,
+                        "ruta_seccion": ruta,
+                        "indice": len(fragmentos),
+                    },
+                )
+            )
+    return fragmentos
 
 
 def ingestar_politicas(carpeta: Path, coleccion: Any) -> ResumenIngesta:
