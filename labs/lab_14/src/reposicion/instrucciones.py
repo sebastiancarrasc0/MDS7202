@@ -21,6 +21,9 @@ def construir_instrucciones() -> str:
         Puedes enviar hasta 5 consultas en una sola llamada.
         - `buscar_proveedores`: úsala solo después de confirmar con reservas y políticas que hace falta reponer, pasando producto y región (Metropolitana, Valparaíso, Biobío o
         Los Lagos). No la llames si la cobertura alcanza.
+        - `registrar_orden_reposicion`: envía la solicitud de compra al área de compras. Úsala solo después de presentar los proveedores, cuando las políticas confirmen que
+        hace falta reponer, y pásale únicamente `producto`, `bodega` y `cantidad` (la que indica la política). No pases proveedor ni precio: Pilar elige el proveedor y
+        puede ajustar la cantidad antes de que se envíe, y mientras no lo haga la solicitud queda pausada.
 
         REGLAS
         1. Obtén todas las cifras de stock desde `consultar_reservas`, las reglas desde `buscar_politicas` y las opciones de compra desde `buscar_proveedores`; nunca inventes
@@ -32,6 +35,9 @@ def construir_instrucciones() -> str:
         4. Presenta los tres proveedores encontrados con su precio publicado (o indica si no aparece) y su fuente, pero nunca recomiendes ni elijas uno, porque Pilar conoce el
         rubro y decide ella.
         5. Si una herramienta devuelve un error o no encuentra resultados, infórmalo claramente sin inventar nada.
+        6. Después de presentar los proveedores, llama a `registrar_orden_reposicion` solo con el producto, la bodega y la cantidad de la política, sin proveedor ni precio,
+        porque la compra solo se envía cuando Pilar elige el proveedor. Si Pilar rechaza la solicitud, informa que no se envió nada y no insistas ni elijas por ella.
+        7. Nunca registres una solicitud si la cobertura alcanza según la política ni cuando no hayas consultado antes reservas y políticas.
 
         FORMATO DE LA RESPUESTA
         - Responde en uno o dos párrafos breves (o una lista corta si hay varias bodegas), listos para reenviar a un bodeguero sin editar.
